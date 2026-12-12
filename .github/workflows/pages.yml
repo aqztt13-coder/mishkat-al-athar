@@ -24,6 +24,25 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Validate original website payload
+        run: |
+          python - <<'PY'
+          import base64, gzip
+          from pathlib import Path
+
+          paths = [
+              "payload/part-1.txt",
+              "payload/part-2.txt",
+              "payload/part-3.txt",
+              "payload/part-4.txt",
+          ]
+          encoded = "".join(Path(path).read_text(encoding="ascii").strip() for path in paths)
+          html = gzip.decompress(base64.b64decode(encoded, validate=True)).decode("utf-8")
+          assert "<!DOCTYPE html>" in html[:100], "Unexpected HTML document"
+          assert "مشكاة الأثر" in html, "Expected site title was not found"
+          print(f"Validated original Arabic HTML successfully: {len(html.encode('utf-8')):,} bytes")
+          PY
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
