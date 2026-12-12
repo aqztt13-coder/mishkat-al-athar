@@ -45,8 +45,40 @@
         }
         const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
         const html = await new Response(stream).text();
+        const palette = `
+          :root {
+            --mh-navy: #0B132B;
+            --mh-deep: #1C2541;
+            --mh-blue: #3A506B;
+            --mh-teal: #5BC0BE;
+            --mh-text: #EAF2F5;
+            --mh-muted: #B9C9D2;
+          }
+          html, body { background-color: var(--mh-navy) !important; color: var(--mh-text) !important; }
+          header, nav, aside, footer, [role="navigation"], .navbar, .topbar, .sidebar, .header, .toolbar {
+            background-color: var(--mh-deep) !important; color: var(--mh-text) !important;
+          }
+          main, section, article, .card, .panel, .modal, .dialog, .container-card, .result-card, .book-card {
+            background-color: var(--mh-deep) !important; color: var(--mh-text) !important;
+            border-color: var(--mh-blue) !important;
+          }
+          button, .btn, [role="button"], .active, .selected, .tab.active {
+            border-color: var(--mh-blue) !important;
+          }
+          button.primary, .btn-primary, [type="submit"], .active, .selected {
+            background-color: var(--mh-teal) !important; color: var(--mh-navy) !important;
+          }
+          a { color: var(--mh-teal) !important; }
+          input, select, textarea {
+            background-color: var(--mh-navy) !important; color: var(--mh-text) !important;
+            border-color: var(--mh-blue) !important;
+          }
+          input::placeholder, textarea::placeholder { color: var(--mh-muted) !important; }
+          hr, .divider { border-color: var(--mh-blue) !important; }
+        `;
+        const themedHtml = html.replace('</head>', '<style id="mishkat-colorhunt-theme">' + palette + '</style></head>');
         document.open();
-        document.write(html);
+        document.write(themedHtml);
         document.close();
       } catch (error) {
         status.textContent = 'تعذر تشغيل الموقع: ' + (error && error.message ? error.message : error);
