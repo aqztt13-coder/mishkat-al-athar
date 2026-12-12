@@ -55,59 +55,84 @@
             --mh-text: #F1F6F8;
             --mh-muted: #B8C8D2;
           }
-          html, body { background: var(--mh-navy) !important; color: var(--mh-text) !important; }
-          body { color-scheme: dark; }
-          /* Main shell and top navigation */
-          header, nav, aside, footer, [role="navigation"],
-          .navbar, .topbar, .header, .app-header, .site-header, .main-header,
-          .toolbar, .navigation, .nav-bar {
-            background: var(--mh-deep) !important;
+          html, body {
+            background: var(--mh-navy) !important;
+            color: var(--mh-text) !important;
+            color-scheme: dark !important;
+          }
+          body, body * {
             color: var(--mh-text) !important;
             border-color: var(--mh-blue) !important;
           }
-          /* Content surfaces, including nested panels and sidebar filters */
-          main, section, article, [role="region"],
-          .card, .panel, .modal, .dialog, .container-card, .result-card,
-          .book-card, .sidebar, .side-panel, .sidebar-card, .sidebar-section,
-          .filter-panel, .filters-panel, .filter-card, .filter-section,
-          .filter-group, .content-panel, .search-panel, .results-panel,
-          .source-panel, .favorite-panel, .settings-panel {
+          /* Header and application chrome */
+          header, nav, aside, footer, main, [role="navigation"],
+          .navbar, .topbar, .header, .app-header, .site-header, .main-header,
+          .toolbar, .navigation, .nav-bar {
+            background-color: var(--mh-deep) !important;
+          }
+          /* Common panel families: sidebar, favourites and filters */
+          body [class*="sidebar"], body [class*="side-"],
+          body [class*="favorite"], body [class*="favourite"],
+          body [class*="filter"], body [class*="panel"],
+          body [class*="card"], body [class*="widget"],
+          body [class*="section"], body [class*="container"],
+          body [class*="box"] {
             background-color: var(--mh-deep) !important;
             color: var(--mh-text) !important;
             border-color: var(--mh-blue) !important;
           }
-          /* Remove the former green and gold theme from common accent elements */
-          .gold, .gold-text, .accent-gold, .brand-accent, .section-accent,
-          .gold-border, .gold-line, .divider, hr {
+          /* Override legacy light surfaces, including inline white backgrounds */
+          body [style*="#fff"], body [style*="#FFF"],
+          body [style*="white"], body [style*="rgb(255, 255, 255)"],
+          body [style*="rgb(255,255,255)"], body [style*="248, 246, 240"],
+          body [style*="249, 247, 242"] {
+            background-color: var(--mh-deep) !important;
+            color: var(--mh-text) !important;
             border-color: var(--mh-blue) !important;
           }
-          .gold, .gold-text, .accent-gold, .brand-accent, .section-accent {
+          /* Search and form controls */
+          input, select, textarea {
+            background-color: var(--mh-navy) !important;
+            color: var(--mh-text) !important;
+            border: 1px solid var(--mh-blue) !important;
+          }
+          input::placeholder, textarea::placeholder { color: var(--mh-muted) !important; }
+          button, .btn, [role="button"] {
+            background-color: var(--mh-blue) !important;
+            color: var(--mh-text) !important;
+            border-color: var(--mh-blue) !important;
+          }
+          button[type="submit"], input[type="submit"],
+          .btn-primary, .primary-button, [class*="search"] button,
+          button.primary, .btn.primary {
+            background-color: var(--mh-teal) !important;
+            color: var(--mh-navy) !important;
+            border-color: var(--mh-teal) !important;
+          }
+          /* Replace residual green and gold accents with turquoise */
+          a, .link, .accent, .highlight, .gold, .gold-text,
+          .accent-gold, .brand-accent, .section-accent,
+          [class*="text-success"], [class*="text-warning"],
+          [class*="text-gold"], [class*="accent"] {
             color: var(--mh-teal) !important;
           }
-          /* Interactive controls */
-          button, .btn, [role="button"], .tab, .filter-option, .option,
-          .chip, .badge, .source-tag, .book-tag {
+          .badge, .chip, [class*="badge"], [class*="chip"],
+          [class*="tag"], [class*="pill"] {
+            background-color: var(--mh-deep) !important;
+            color: var(--mh-teal) !important;
             border-color: var(--mh-blue) !important;
           }
-          button.primary, .btn-primary, button[type="submit"], [type="submit"],
+          .muted, .secondary-text, small, .subtitle, .description {
+            color: var(--mh-muted) !important;
+          }
+          hr, .divider, .separator { border-color: var(--mh-blue) !important; }
+          /* Keep active selection legible without restoring the old gold theme */
           .active, .selected, .tab.active, .filter-option.active,
           .option.active, .chip.active, .selected-filter {
             background-color: var(--mh-teal) !important;
             color: var(--mh-navy) !important;
             border-color: var(--mh-teal) !important;
           }
-          a, .link, .accent, .highlight, .search-icon, .action-icon {
-            color: var(--mh-teal) !important;
-          }
-          input, select, textarea {
-            background: var(--mh-navy) !important;
-            color: var(--mh-text) !important;
-            border-color: var(--mh-blue) !important;
-          }
-          input::placeholder, textarea::placeholder { color: var(--mh-muted) !important; }
-          hr, .divider, .separator { border-color: var(--mh-blue) !important; }
-          /* Preserve readable text while eliminating legacy dark-green surfaces */
-          .muted, .secondary-text, small, .subtitle, .description { color: var(--mh-muted) !important; }
         `;
         const themedHtml = html.replace('</head>', '<style id="mishkat-colorhunt-theme">' + palette + '</style></head>');
         document.open();
