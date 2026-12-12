@@ -24,7 +24,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Validate original website and API resilience patch
+      - name: Validate full-library search and original payload
         run: |
           python - <<'PY'
           import base64, gzip
@@ -41,15 +41,23 @@ jobs:
           encoded = "".join(Path(path).read_text(encoding="ascii").strip() for path in paths)
           html = gzip.decompress(base64.b64decode(encoded, validate=True)).decode("utf-8")
 
-          assert "<!DOCTYPE html>" in html[:100], "Unexpected HTML document"
-          assert "مشكاة الأثر" in html, "Expected site title was not found"
-          assert "const API_BASE = 'https://www.thaqalayn-api.net/api/v3';" in html, "V3 endpoint patch is missing"
-          assert "const LEGACY_API_BASE = 'https://www.thaqalayn-api.net/api/v2';" in html, "V2 fallback is missing"
-          assert "const API_MAX_BOOK_PAGES = 25;" in html, "Paginated book loading patch is missing"
-          assert "query/${encodeURIComponent(state.selectedBookId)}" in html, "Per-book search route patch is missing"
-          assert "Retry-After" in html, "Rate-limit handling is missing"
-
-          print(f"Validated original Arabic HTML and API resilience patch: {len(html.encode('utf-8')):,} bytes")
+          required = [
+              "<!DOCTYPE html>",
+              "مشكاة الأثر",
+              "const API_BASE = 'https://www.thaqalayn-api.net/api/v3';",
+              "const LEGACY_API_BASE = 'https://www.thaqalayn-api.net/api/v2';",
+              "const API_MAX_SEARCH_PAGES = 20;",
+              "function buildExpandedSearchQuery(query)",
+              "const expandedQuery = buildExpandedSearchQuery(trimmed);",
+              "نتائج البحث الموسّع",
+              "state.selectedBookId = null;",
+              "const v3Path = state.selectedBookId",
+              "query/${encodeURIComponent(state.selectedBookId)}",
+              "function fetchV3Pages(path",
+          ]
+          missing = [item for item in required if item not in html]
+          assert not missing, "Missing required application/search code: " + ", ".join(missing)
+          print(f"Validated full-library search and restored Arabic HTML: {len(html.encode('utf-8')):,} bytes")
           PY
 
       - name: Configure GitHub Pages
