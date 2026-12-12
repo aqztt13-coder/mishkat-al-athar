@@ -29,7 +29,9 @@
           './payload/part-1.txt',
           './payload/part-2.txt',
           './payload/part-3.txt',
-          './payload/part-4.txt'
+          './payload/part-4.txt',
+          './payload/part-5.txt',
+          './payload/part-6.txt'
         ];
         const responses = await Promise.all(files.map(path => fetch(path, { cache: 'no-store' })));
         const failed = responses.find(response => !response.ok);
